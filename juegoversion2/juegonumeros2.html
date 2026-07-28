@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprendamos los Números</title>
+    <style>
+        :root {
+            --primary-color: #e67e22;
+            --secondary-color: #f39c12;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --warning-color: #f1c40f;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --text-color: #2c3e50;
+            --text-light: #7f8c8d;
+            --border-radius: 16px;
+            --box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --gradient-start: #ff6b6b;
+            --gradient-end: #ffa502;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f0fe 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-icon {
+            font-size: 2.2rem;
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .info-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .current-number {
+            background: white;
+            color: var(--primary-color);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .current-number.number-pulse {
+            animation: numberPulse 0.6s ease;
+        }
+
+        @keyframes numberPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); background: #ffd93d; color: #2c3e50; }
+        }
+
+        .btn-config {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-config:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(60deg);
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        #youtubePlayer {
+            margin-bottom: 25px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        #cameraView {
+            text-align: center;
+            margin-bottom: 25px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto 20px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            background: #000;
+        }
+
+        #webcam {
+            width: 100%;
+            display: block;
+            border: 3px solid var(--primary-color);
+            border-radius: var(--border-radius);
+        }
+
+        .scanning-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-sizing: border-box;
+            pointer-events: none;
+            animation: scanning 1.5s infinite ease-in-out;
+            border-radius: var(--border-radius);
+        }
+
+        .scanning-corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-color: var(--primary-color);
+            border-style: solid;
+            border-width: 0;
+            border-radius: 4px;
+        }
+
+        .scanning-corner.tl { top: 15px; left: 15px; border-top-width: 4px; border-left-width: 4px; }
+        .scanning-corner.tr { top: 15px; right: 15px; border-top-width: 4px; border-right-width: 4px; }
+        .scanning-corner.bl { bottom: 15px; left: 15px; border-bottom-width: 4px; border-left-width: 4px; }
+        .scanning-corner.br { bottom: 15px; right: 15px; border-bottom-width: 4px; border-right-width: 4px; }
+
+        @keyframes scanning {
+            0%, 100% { border-color: rgba(255, 255, 255, 0.3); box-shadow: 0 0 20px rgba(230, 126, 34, 0); }
+            50% { border-color: var(--primary-color); box-shadow: 0 0 40px rgba(230, 126, 34, 0.3); }
+        }
+
+        #instructionBox {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 18px 25px;
+            border-radius: var(--border-radius);
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+            font-size: 1.2rem;
+        }
+
+        #instructionBox strong {
+            font-size: 2rem;
+            background: white;
+            color: var(--primary-color);
+            padding: 0 12px;
+            border-radius: 8px;
+            display: inline-block;
+            min-width: 50px;
+        }
+
+        #feedback {
+            font-weight: 600;
+            margin: 15px 0;
+            min-height: 36px;
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-correct {
+            color: var(--success-color);
+            background: #d5f5e3;
+            border: 2px solid var(--success-color);
+        }
+
+        .feedback-incorrect {
+            color: var(--error-color);
+            background: #fadbd8;
+            border: 2px solid var(--error-color);
+        }
+
+        .feedback-warning {
+            color: #856404;
+            background: #fff3cd;
+            border: 2px solid var(--warning-color);
+        }
+
+        #scanStatus {
+            font-style: italic;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            padding: 8px;
+        }
+
+        .progress-container {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 24px;
+            background-color: #ecf0f1;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--gradient-start), var(--gradient-end));
+            border-radius: 12px;
+            width: 0%;
+            transition: width 0.6s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+            
+            .header-info {
+                width: 100%;
+                justify-content: center;
+            }
+
+            header h1 {
+                font-size: 1.6rem;
+            }
+
+            .header-left {
+                width: 100%;
+                justify-content: center;
+            }
+
+            #youtubePlayer {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 1.3rem;
+            }
+
+            .info-badge {
+                font-size: 0.85rem;
+                padding: 5px 12px;
+            }
+
+            .current-number {
+                width: 38px;
+                height: 38px;
+                font-size: 1.4rem;
+            }
+
+            #youtubePlayer {
+                height: 200px;
+            }
+
+            #instructionBox {
+                font-size: 1rem;
+                padding: 15px;
+            }
+
+            #instructionBox strong {
+                font-size: 1.5rem;
+            }
+
+            main {
+                padding: 15px;
+            }
+        }
+
+        @keyframes scoreUpdate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); color: #27ae60; }
+            100% { transform: scale(1); }
+        }
+
+        .score-updated {
+            animation: scoreUpdate 0.5s ease;
+        }
+
+        /* Estilo para el botón de reinicio */
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Número encontrado badge */
+        .number-found {
+            display: inline-block;
+            background: var(--success-color);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <span class="header-icon">🔢</span>
+                <h1>Aprendamos los Números</h1>
+            </div>
+            <div class="header-info">
+                <div class="info-badge">
+                    <span>⭐</span>
+                    <span id="scoreValue">0</span>
+                </div>
+                <div class="info-badge">
+                    <span>🔢</span>
+                    <div id="currentNumber" class="current-number">-</div>
+                </div>
+                <button id="configBtn" class="btn-config" title="Configuración">⚙️</button>
+                <button id="resetBtn" class="btn-reset" title="Reiniciar juego">↺</button>
+            </div>
+        </header>
+
+        <main>
+            <div id="youtubePlayer"></div>
+
+            <div id="cameraView">
+                <div class="camera-container">
+                    <video id="webcam" autoplay playsinline muted></video>
+                    <div class="scanning-overlay">
+                        <div class="scanning-corner tl"></div>
+                        <div class="scanning-corner tr"></div>
+                        <div class="scanning-corner bl"></div>
+                        <div class="scanning-corner br"></div>
+                    </div>
+                </div>
+                <div id="instructionBox">
+                    <p>📷 Enfoca el código QR del número <strong id="expectedNumberText">0</strong> con la cámara</p>
+                </div>
+                <div id="feedback"></div>
+                <p id="scanStatus">Preparando cámara...</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>📊 Progreso</span>
+                    <span id="progressText">0/10 números</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statCorrect">0</div>
+                        <div class="stat-label">✅ Correctos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statIncorrect">0</div>
+                        <div class="stat-label">❌ Incorrectos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statStreak">0</div>
+                        <div class="stat-label">🔥 Racha</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statAccuracy">0%</div>
+                        <div class="stat-label">🎯 Precisión</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Actividad educativa para aprender los números del 0 al 9 🎓</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script>
+        // ============ CONFIGURACIÓN ============
+        const NUMBERS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        
+        const savedConfig = localStorage.getItem('juegoNumerosConfig');
+        let config = {
+            videoId: 'yxI-Ek7PIDk',
+            checkpoints: [
+                { time: 48, number: '0' }, { time: 72, number: '1' }, { time: 96, number: '2' },
+                { time: 122, number: '3' }, { time: 148, number: '4' }, { time: 174, number: '5' },
+                { time: 198, number: '6' }, { time: 223, number: '7' }, { time: 249, number: '8' },
+                { time: 273, number: '9' }
+            ]
+        };
+
+        if (savedConfig) {
+            config = JSON.parse(savedConfig);
+        }
+
+        const checkpoints = config.checkpoints;
+        const totalNumbers = checkpoints.length;
+
+        // ============ VARIABLES GLOBALES ============
+        let scanActive = false;
+        let player;
+        let isCameraReady = false;
+        let lastCheckpointNotified = -1;
+        let scanInterval;
+        let lastDetectedQR = null;
+        let qrDetectionCooldown = false;
+
+        let score = 0;
+        let currentCheckpoint = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let totalAttempts = 0;
+        let numbersFound = new Set();
+
+        // ============ ELEMENTOS DOM ============
+        const videoElement = document.getElementById('webcam');
+        const scoreValueElement = document.getElementById('scoreValue');
+        const currentNumberElement = document.getElementById('currentNumber');
+        const progressFillElement = document.getElementById('progressFill');
+        const progressTextElement = document.getElementById('progressText');
+        const feedbackElement = document.getElementById('feedback');
+        const scanStatusElement = document.getElementById('scanStatus');
+        const cameraViewElement = document.getElementById('cameraView');
+        const expectedNumberText = document.getElementById('expectedNumberText');
+
+        const statCorrect = document.getElementById('statCorrect');
+        const statIncorrect = document.getElementById('statIncorrect');
+        const statStreak = document.getElementById('statStreak');
+        const statAccuracy = document.getElementById('statAccuracy');
+
+        // ============ FUNCIONES DE ACTUALIZACIÓN ============
+        function updateCurrentNumber(number) {
+            currentNumberElement.textContent = number || '-';
+            currentNumberElement.classList.remove('number-pulse');
+            // Forzar reflow
+            void currentNumberElement.offsetWidth;
+            currentNumberElement.classList.add('number-pulse');
+        }
+
+        function updateScore(points) {
+            score = Math.max(0, score + points);
+            scoreValueElement.textContent = score;
+            scoreValueElement.classList.remove('score-updated');
+            void scoreValueElement.offsetWidth;
+            scoreValueElement.classList.add('score-updated');
+        }
+
+        function updateProgress() {
+            const progress = (currentCheckpoint / totalNumbers) * 100;
+            progressFillElement.style.width = `${Math.min(100, progress)}%`;
+            progressTextElement.textContent = `${currentCheckpoint}/${totalNumbers} números`;
+        }
+
+        function updateStats(correct, incorrect, streakVal) {
+            statCorrect.textContent = correct;
+            statIncorrect.textContent = incorrect;
+            statStreak.textContent = streakVal;
+            const total = correct + incorrect;
+            const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+            statAccuracy.textContent = `${accuracy}%`;
+        }
+
+        function showFeedback(message, type) {
+            feedbackElement.textContent = message;
+            feedbackElement.className = type || '';
+            feedbackElement.style.display = 'block';
+        }
+
+        function hideFeedback() {
+            feedbackElement.textContent = '';
+            feedbackElement.className = '';
+            feedbackElement.style.display = 'none';
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.85;
+                utterance.pitch = 1.1;
+                utterance.lang = 'es-ES';
+                const voices = window.speechSynthesis.getVoices();
+                const spanishVoice = voices.find(v => v.lang === 'es-ES');
+                if (spanishVoice) utterance.voice = spanishVoice;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ============ CÁMARA ============
+        async function initCamera() {
+            try {
+                scanStatusElement.textContent = "📷 Activando cámara...";
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+                videoElement.srcObject = stream;
+                videoElement.onplaying = () => {
+                    isCameraReady = true;
+                    scanStatusElement.textContent = "📸 Cámara lista - Escanea el código QR";
+                };
+            } catch (err) {
+                console.error("Error de cámara:", err);
+                scanStatusElement.textContent = "⚠️ Error: Permisos de cámara no otorgados";
+                showFeedback("❌ Necesito acceso a la cámara para jugar", 'feedback-incorrect');
+                speak("Por favor, permite el acceso a la cámara");
+            }
+        }
+
+        // ============ ESCANEO QR ============
+        function startQRScan() {
+            if (scanActive) return;
+            scanActive = true;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            scanInterval = setInterval(() => {
+                if (!isCameraReady || !scanActive || qrDetectionCooldown) return;
+
+                if (videoElement.readyState === videoElement.HAVE_ENOUGH_DATA) {
+                    canvas.width = videoElement.videoWidth;
+                    canvas.height = videoElement.videoHeight;
+                    ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+                    try {
+                        const qrCode = jsQR(imageData.data, imageData.width, imageData.height);
+                        if (qrCode && qrCode.data !== lastDetectedQR) {
+                            lastDetectedQR = qrCode.data;
+                            const detectedNumber = qrCode.data.trim().toUpperCase();
+                            const expectedNumber = checkpoints[currentCheckpoint].number;
+                            scanStatusElement.textContent = `🔍 Detectado: ${detectedNumber}`;
+
+                            if (detectedNumber === expectedNumber) {
+                                handleCorrectQR();
+                            } else {
+                                handleIncorrectQR(detectedNumber);
+                            }
+
+                            qrDetectionCooldown = true;
+                            setTimeout(() => {
+                                qrDetectionCooldown = false;
+                                lastDetectedQR = null;
+                            }, 1500);
+                        }
+                    } catch (error) {
+                        console.error("Error en escaneo:", error);
+                    }
+                }
+            }, 400);
+        }
+
+        function handleCorrectQR() {
+            scanActive = false;
+            clearInterval(scanInterval);
+            const number = checkpoints[currentCheckpoint].number;
+
+            // Actualizar estadísticas
+            correctCount++;
+            streak++;
+            if (streak > bestStreak) bestStreak = streak;
+            totalAttempts++;
+
+            // Actualizar UI
+            showFeedback(`✅ ¡Correcto! Número ${number} encontrado +10 puntos`, 'feedback-correct');
+            updateScore(10);
+            numbersFound.add(number);
+            updateStats(correctCount, incorrectCount, streak);
+
+            speak(`Correcto, número ${number}`);
+
+            // Efecto visual en el número
+            updateCurrentNumber(number);
+
+            cameraViewElement.style.display = 'none';
+            scanStatusElement.textContent = "🎯 ¡Bien! Preparando siguiente número";
+            currentCheckpoint++;
+            updateProgress();
+
+            if (currentCheckpoint < totalNumbers) {
+                updateCurrentNumber("-");
+                setTimeout(() => {
+                    player.playVideo();
+                }, 500);
+            } else {
+                // Completado
+                const bonus = 50;
+                updateScore(bonus);
+                showFeedback(`🎉 ¡Felicidades! Completaste todos los números. Bono +${bonus} puntos`, 'feedback-correct');
+                updateCurrentNumber("🎉");
+                speak("¡Felicidades! Completaste todos los números");
+                scanStatusElement.textContent = "🏆 ¡Actividad completada!";
+            }
+        }
+
+        function handleIncorrectQR(detectedNumber) {
+            const expectedNumber = checkpoints[currentCheckpoint].number;
+            incorrectCount++;
+            totalAttempts++;
+            streak = 0;
+
+            showFeedback(`❌ QR incorrecto. Esperaba: ${expectedNumber}`, 'feedback-incorrect');
+            updateScore(-5);
+            updateStats(correctCount, incorrectCount, streak);
+            
+            speak(`Incorrecto. Busca el número ${expectedNumber}`);
+            
+            setTimeout(() => {
+                if (cameraViewElement.style.display === 'block') {
+                    hideFeedback();
+                }
+            }, 2000);
+        }
+
+        // ============ YOUTUBE PLAYER ============
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtubePlayer', {
+                height: '360',
+                width: '640',
+                videoId: config.videoId,
+                playerVars: {
+                    'playsinline': 1,
+                    'modestbranding': 1,
+                    'rel': 0
+                },
+                events: {
+                    'onReady': (event) => {
+                        event.target.playVideo();
+                        startQRScan();
+                        updateProgress();
+                        updateCurrentNumber("-");
+                        updateStats(0, 0, 0);
+                    },
+                    'onStateChange': (event) => {
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            checkTime();
+                        }
+                    }
+                }
+            });
+        }
+
+        function checkTime() {
+            if (player.getPlayerState() === YT.PlayerState.PLAYING) {
+                if (currentCheckpoint < totalNumbers) {
+                    const checkpoint = checkpoints[currentCheckpoint];
+                    const currentTime = player.getCurrentTime();
+                    if (currentTime >= checkpoint.time && lastCheckpointNotified !== currentCheckpoint) {
+                        player.pauseVideo();
+                        cameraViewElement.style.display = 'block';
+                        expectedNumberText.textContent = checkpoint.number;
+                        updateCurrentNumber(checkpoint.number);
+                        hideFeedback();
+                        scanStatusElement.textContent = "🔍 Escaneando...";
+                        speak(`Escanea el número ${checkpoint.number}`);
+                        lastCheckpointNotified = currentCheckpoint;
+                        lastDetectedQR = null;
+                        startQRScan();
+                    }
+                }
+                requestAnimationFrame(checkTime);
+            }
+        }
+
+        // ============ REINICIO ============
+        function resetGame() {
+            if (confirm('¿Reiniciar el juego? Se perderá el progreso actual.')) {
+                // Resetear variables
+                currentCheckpoint = 0;
+                lastCheckpointNotified = -1;
+                score = 0;
+                correctCount = 0;
+                incorrectCount = 0;
+                streak = 0;
+                totalAttempts = 0;
+                numbersFound.clear();
+                lastDetectedQR = null;
+                scanActive = false;
+                
+                if (scanInterval) {
+                    clearInterval(scanInterval);
+                    scanInterval = null;
+                }
+
+                // Resetear UI
+                updateScore(0);
+                updateCurrentNumber("-");
+                updateProgress();
+                updateStats(0, 0, 0);
+                hideFeedback();
+                cameraViewElement.style.display = 'none';
+                scanStatusElement.textContent = "🔄 Reiniciando...";
+                
+                // Reproducir video
+                if (player) {
+                    player.seekTo(0);
+                    player.playVideo();
+                }
+                
+                speak("Juego reiniciado");
+                setTimeout(() => {
+                    startQRScan();
+                }, 500);
+            }
+        }
+
+        // ============ CARGA INICIAL ============
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.body.appendChild(tag);
+
+        window.onload = function() {
+            initCamera();
+
+            document.getElementById('configBtn').addEventListener('click', function() {
+                if (confirm('¿Ir a la configuración? El juego se reiniciará.')) {
+                    window.location.href = 'configjuegonumeros.html';
+                }
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+
+            // Cargar voces
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+        };
+
+        // Limpieza al cerrar
+        window.addEventListener('beforeunload', function() {
+            if (scanInterval) clearInterval(scanInterval);
+            if (videoElement.srcObject) {
+                videoElement.srcObject.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

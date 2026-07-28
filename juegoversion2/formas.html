@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Figuras Geométricas</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #f0f8ff;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #4b0082;
+            margin-bottom: 10px;
+        }
+        
+        .score {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+        
+        .instructions {
+            background-color: #fffacd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .figure-display {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 150px;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 20px;
+            border: 5px solid #4b0082;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        #video {
+            width: 100%;
+            display: block;
+        }
+        
+        .capture-btn {
+            background-color: #4b0082;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .capture-btn:hover {
+            background-color: #6a0dad;
+            transform: scale(1.05);
+        }
+        
+        .feedback {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 30px;
+        }
+        
+        .correct {
+            color: #2e8b57;
+        }
+        
+        .incorrect {
+            color: #dc143c;
+        }
+        
+        .controls {
+            margin-top: 20px;
+        }
+        
+        .btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+        
+        .btn:hover {
+            background-color: #ff8e8e;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>¡Aprendiendo Figuras Geométricas!</h1>
+        
+        <div class="score">Puntos: <span id="score">0</span></div>
+        
+        <div class="instructions" id="instructions">
+            ¡Hola! Presiona el botón de inicio y muestra un objeto redondo cuando te lo pidamos.
+        </div>
+        
+        <div class="figure-display" id="figureDisplay">🔴</div>
+        
+        <div class="video-container">
+            <video id="video" autoplay playsinline></video>
+        </div>
+        
+        <button class="capture-btn" id="captureBtn">Mostrar objeto</button>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <div class="controls">
+            <button class="btn" id="startBtn">Comenzar juego</button>
+            <button class="btn" id="nextBtn">Siguiente figura</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos del DOM
+            const video = document.getElementById('video');
+            const captureBtn = document.getElementById('captureBtn');
+            const startBtn = document.getElementById('startBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const feedbackEl = document.getElementById('feedback');
+            const scoreEl = document.getElementById('score');
+            const instructionsEl = document.getElementById('instructions');
+            const figureDisplayEl = document.getElementById('figureDisplay');
+            
+            // Variables del juego
+            let score = 0;
+            let currentFigure = '';
+            let isPlaying = false;
+            let stream = null;
+            
+            // Figuras geométricas para adivinar
+            const figures = [
+                { name: 'redondo', emoji: '🔴', instruction: 'Muestra un objeto redondo' },
+                { name: 'cuadrado', emoji: '🔲', instruction: 'Muestra un objeto cuadrado' },
+                { name: 'triángulo', emoji: '🔺', instruction: 'Muestra un objeto triangular' },
+                { name: 'rectángulo', emoji: '📏', instruction: 'Muestra un objeto rectangular' },
+                { name: 'estrella', emoji: '⭐', instruction: 'Muestra un objeto con forma de estrella' },
+                { name: 'corazón', emoji: '❤️', instruction: 'Muestra un objeto con forma de corazón' }
+            ];
+            
+            // Inicializar la cámara
+            async function initCamera() {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: 'environment' } 
+                    });
+                    video.srcObject = stream;
+                    captureBtn.disabled = false;
+                } catch (err) {
+                    console.error('Error al acceder a la cámara:', err);
+                    instructionsEl.textContent = 'No se pudo acceder a la cámara. Por favor, asegúrate de permitir el acceso.';
+                }
+            }
+            
+            // Detener la cámara
+            function stopCamera() {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+            }
+            
+            // Iniciar el juego
+            function startGame() {
+                isPlaying = true;
+                score = 0;
+                scoreEl.textContent = score;
+                startBtn.disabled = true;
+                nextBtn.disabled = false;
+                captureBtn.classList.add('pulse');
+                
+                // Seleccionar una figura aleatoria
+                selectRandomFigure();
+            }
+            
+            // Seleccionar una figura aleatoria
+            function selectRandomFigure() {
+                const randomIndex = Math.floor(Math.random() * figures.length);
+                currentFigure = figures[randomIndex];
+                
+                figureDisplayEl.textContent = currentFigure.emoji;
+                speak(currentFigure.instruction);
+                instructionsEl.textContent = currentFigure.instruction;
+                feedbackEl.textContent = '';
+            }
+            
+            // Verificar si el objeto mostrado coincide con la figura
+            function checkObject() {
+                // En una implementación real, aquí se usaría un modelo de ML
+                // Para este ejemplo, simulamos una verificación con 70% de acierto
+                const isCorrect = Math.random() > 0.3;
+                
+                if (isCorrect) {
+                    score += 10;
+                    scoreEl.textContent = score;
+                    feedbackEl.textContent = '¡Correcto! Es un objeto ' + currentFigure.name;
+                    feedbackEl.className = 'feedback correct';
+                    speak('¡Correcto! Es un objeto ' + currentFigure.name);
+                } else {
+                    feedbackEl.textContent = 'Sigue intentando. Busca un objeto ' + currentFigure.name;
+                    feedbackEl.className = 'feedback incorrect';
+                    speak('Sigue intentando. Busca un objeto ' + currentFigure.name);
+                }
+            }
+            
+            // Función para hablar el texto
+            function speak(text) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'es-ES';
+                    utterance.rate = 0.9;
+                    window.speechSynthesis.speak(utterance);
+                }
+            }
+            
+            // Event Listeners
+            startBtn.addEventListener('click', function() {
+                initCamera();
+                startGame();
+            });
+            
+            captureBtn.addEventListener('click', function() {
+                if (!isPlaying) return;
+                checkObject();
+            });
+            
+            nextBtn.addEventListener('click', function() {
+                if (!isPlaying) return;
+                selectRandomFigure();
+            });
+            
+            // Inicializar
+            captureBtn.disabled = true;
+            nextBtn.disabled = true;
+            
+            // Detener la cámara al cerrar la página
+            window.addEventListener('beforeunload', function() {
+                stopCamera();
+            });
+        });
+    </script>
+</body>
+</html>

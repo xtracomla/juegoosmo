@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoológico Mágico con QR</title>
+    <link rel="stylesheet" href="./css/zoologico.css">
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+</head>
+<body>
+    
+    <div id="gameContainer">
+        <h1>🎪 Zoológico Mágico con QR 🎪</h1>
+        <div id="userInfo">
+            <span id="userName"></span>
+            <span id="userPoints">Puntos: 0</span>
+        </div>
+        
+        <div id="instructions">
+            <p>¡Escanea los códigos QR para descubrir animales! Escucha sus sonidos, aprende datos curiosos y gana puntos.</p>
+        </div>
+        
+        <div id="qrScanner">
+            <video id="qrVideo" playsinline></video>
+            <canvas id="qrCanvas"></canvas>
+            <div class="qr-overlay"></div>
+        </div>
+        
+        <div id="animalDisplayArea">
+            <div id="animalDisplay">
+                <img id="animalImage" src="" alt="Imagen del animal" onerror="handleImageError()">
+                <div id="animalName">¿Qué animal soy?</div>
+                <div id="animalFact">Escanea un código QR para comenzar</div>
+            </div>
+        </div>
+        
+        <div id="feedback">Bienvenido al Zoológico Mágico</div>
+        <div class="button-group">
+            <button onclick="playSound()">🔊 Repetir Sonido</button>
+            <button onclick="showHint()">💡 Dato Curioso</button>
+            <button onclick="logout()">🚪 Salir</button>
+        </div>
+        
+        <audio id="animalSound"></audio>
+        <audio id="correctSound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+        <audio id="wrongSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+    </div>
+
+    <script src="./js/zologico.js" defer></script>
+
+</body>
+</html>

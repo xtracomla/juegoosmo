@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego del Cuerpo Humano - Detección Precisa</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f7fa 0%, #bbdefb 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #1565c0;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #5c6bc0;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .camera-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .info-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 3px dashed #2196F3;
+        }
+        
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            transform: scaleX(-1); /* Espejo para experiencia natural */
+        }
+        
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .body-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .body-zone {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.3);
+            border: 2px dashed rgba(0, 0, 0, 0.5);
+            transform: translate(-50%, -50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: black;
+            font-weight: bold;
+            font-size: 16px;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(to bottom, #2196F3, #1976D2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .detection-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        .info-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .info-content h2 {
+            color: #1565c0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .info-content p {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .part-image {
+            width: 100%;
+            height: 200px;
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-size: 80px;
+        }
+        
+        .body-map {
+            width: 100%;
+            margin-top: 20px;
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        
+        .body-map h3 {
+            color: #1565c0;
+            margin-bottom: 15px;
+        }
+        
+        .body-outline {
+            width: 100%;
+            height: 300px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200"><path d="M50,10 C60,10 65,25 65,40 C65,55 60,60 50,60 C40,60 35,55 35,40 C35,25 40,10 50,10 Z M30,60 L35,80 C35,80 40,85 50,85 C60,85 65,80 65,80 L70,60 L75,110 L70,120 L65,115 L65,180 C65,190 60,195 50,195 C40,195 35,190 35,180 L35,115 L30,120 L25,110 L30,60 Z" fill="%23f5f5f5" stroke="%23333" stroke-width="0.5"/></svg>') no-repeat center center;
+            background-size: contain;
+            position: relative;
+            margin: 0 auto;
+        }
+        
+        .body-part {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .head { background-color: #FFEB3B; top: 20%; left: 50%; }
+        .heart { background-color: #F44336; top: 40%; left: 50%; }
+        .lungs { background-color: #4CAF50; top: 35%; left: 45%; }
+        .stomach { background-color: #FF9800; top: 55%; left: 50%; }
+        .arm { background-color: #9C27B0; top: 45%; left: 25%; }
+        .leg { background-color: #009688; top: 75%; left: 40%; }
+        
+        .instructions {
+            background: #FFF8E1;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            width: 100%;
+            text-align: center;
+            font-size: 18px;
+            border-left: 5px solid #FFC107;
+        }
+        
+        .color-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .color-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 3px rgba(0,0,0,0.3);
+        }
+        
+        .progress-container {
+            width: 100%;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .part-counter {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .success-animation {
+            animation: pulse 1s infinite;
+        }
+        
+        .hand-guide {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .debug-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #666;
+            width: 100%;
+        }
+        
+        .zone-highlight {
+            animation: highlight 2s infinite;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.7);
+        }
+        
+        .finger-pointer {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: red;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            pointer-events: none;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+            display: none;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes highlight {
+            0% { background-color: rgba(255, 255, 255, 0.3); }
+            50% { background-color: rgba(255, 255, 0, 0.5); }
+            100% { background-color: rgba(255, 255, 255, 0.3); }
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Descubre el Cuerpo Humano</h1>
+            <p class="subtitle">Señala con la punta de tu dedo índice las partes del cuerpo</p>
+        </header>
+        
+        <div class="instructions">
+            <p>👉 Acerca la <strong>punta de tu dedo índice</strong> a las diferentes áreas del cuerpo en la pantalla para descubrirlas.</p>
+        </div>
+        
+        <div class="part-counter">
+            Partes descubiertas: <span id="partsFound">0</span> / <span id="totalParts">6</span>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        
+        <div class="game-container">
+            <div class="camera-section">
+                <h2>Señala con la punta de tu dedo</h2>
+                <div class="video-container">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas"></canvas>
+                    <div class="body-overlay" id="bodyOverlay">
+                        <!-- Las zonas del cuerpo se generarán con JavaScript -->
+                    </div>
+                    <div class="finger-pointer" id="fingerPointer"></div>
+                </div>
+                
+                <div class="controls">
+                    <button id="startButton">Activar Cámara y Detección</button>
+                </div>
+                
+                <div class="detection-info">
+                    <p>Estado: <span id="detectionStatus">Esperando activación</span></p>
+                    <p>Parte detectada: <span id="detectedPart">Ninguna</span></p>
+                    <p>Precisión: <span id="precisionIndicator">0%</span></p>
+                </div>
+                
+                <div class="hand-guide">
+                    <p>👉 Mantén tu mano frente a la cámara y acerca la <strong>punta del dedo índice</strong> a las zonas</p>
+                </div>
+                
+                <div class="debug-info">
+                    <p id="debugText">Estado: Sin inicializar</p>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2>Información</h2>
+                <div class="info-content">
+                    <div class="part-image" id="partImage">
+                        👦
+                    </div>
+                    <h2 id="partTitle">Explora el cuerpo humano</h2>
+                    <p id="partDescription">Acerca la <strong>punta de tu dedo índice</strong> a las diferentes áreas del cuerpo en la pantalla para descubrirlas y aprender sobre ellas.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="body-map">
+            <h3>Partes del cuerpo para descubrir</h3>
+            
+            <div class="color-legend">
+                <div class="color-item">
+                    <div class="color-dot" style="background-color: #FFEB3B;"></div>
+                    <span>Cabeza</span>
+                </div>
+                <div class="color-item">
+                    <div class="color-dot" style="background-color: #F44336;"></div>
+                    <span>Corazón</span>
+                </div>
+                <div class="color-item">
+                    <div class="color-dot" style="background-color: #4CAF50;"></div>
+                    <span>Pulmones</span>
+                </div>
+                <div class="color-item">
+                    <div class="color-dot" style="background-color: #FF9800;"></div>
+                    <span>Estómago</span>
+                </div>
+                <div class="color-item">
+                    <div class="color-dot" style="background-color: #9C27B0;"></div>
+                    <span>Brazo</span>
+                </div>
+                <div class="color-item">
+                    <div class="color-dot" style="background-color: #009688;"></div>
+                    <span>Pierna</span>
+                </div>
+            </div>
+            
+            <p>Acerca la <strong>punta de tu dedo índice</strong> a las áreas destacadas en la pantalla</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const startButton = document.getElementById('startButton');
+            const detectionStatus = document.getElementById('detectionStatus');
+            const detectedPartElement = document.getElementById('detectedPart');
+            const partTitleElement = document.getElementById('partTitle');
+            const partDescriptionElement = document.getElementById('partDescription');
+            const partImageElement = document.getElementById('partImage');
+            const partsFoundElement = document.getElementById('partsFound');
+            const totalPartsElement = document.getElementById('totalParts');
+            const progressBar = document.getElementById('progressBar');
+            const debugText = document.getElementById('debugText');
+            const bodyOverlay = document.getElementById('bodyOverlay');
+            const fingerPointer = document.getElementById('fingerPointer');
+            const precisionIndicator = document.getElementById('precisionIndicator');
+            
+            let stream = null;
+            let isDetecting = false;
+            let discoveredParts = {};
+            let totalPartsCount = 6;
+            let lastDetectionTime = 0;
+            const detectionCooldown = 2000; // 2 segundos entre detecciones
+            
+            // Definir las zonas del cuerpo con sus coordenadas (porcentajes de la pantalla)
+            const bodyZones = [
+                { 
+                    id: 'cabeza',
+                    name: 'Cabeza', 
+                    description: 'La cabeza es la parte superior del cuerpo que contiene el cerebro, los ojos, la nariz, la boca y los oídos. Es el centro de nuestros sentidos y del pensamiento.',
+                    emoji: '👦',
+                    discovered: false,
+                    position: { x: 50, y: 20 }, // Porcentajes de la pantalla
+                    radius: 8, // Radio en porcentaje (más pequeño para mayor precisión)
+                    color: '#FFEB3B',
+                    detectionThreshold: 5 // Distancia máxima para detección (en %)
+                },
+                { 
+                    id: 'corazon',
+                    name: 'Corazón', 
+                    description: 'El corazón es un músculo que bombea sangre por todo el cuerpo. Late aproximadamente 100,000 veces al día, llevando oxígeno y nutrientes a todas las células.',
+                    emoji: '❤️',
+                    discovered: false,
+                    position: { x: 50, y: 40 },
+                    radius: 7,
+                    color: '#F44336',
+                    detectionThreshold: 5
+                },
+                { 
+                    id: 'pulmones',
+                    name: 'Pulmones', 
+                    description: 'Los pulmones son los órganos que nos permiten respirar. Toman el oxígeno del aire y expulsan el dióxido de carbono. ¡Respiras unas 20,000 veces al día!',
+                    emoji: '🫁',
+                    discovered: false,
+                    position: { x: 40, y: 35 },
+                    radius: 8,
+                    color: '#4CAF50',
+                    detectionThreshold: 5
+                },
+                { 
+                    id: 'estomago',
+                    name: 'Estómago', 
+                    description: 'El estómago es como una bolsa que descompone la comida con ácidos fuertes. Mezcla los alimentos con jugos gástricos para convertirlos en una pasta que el cuerpo puede usar.',
+                    emoji: '🍎',
+                    discovered: false,
+                    position: { x: 50, y: 55 },
+                    radius: 8,
+                    color: '#FF9800',
+                    detectionThreshold: 5
+                },
+                { 
+                    id: 'brazo',
+                    name: 'Brazo', 
+                    description: 'Los brazos nos permiten agarrar, levantar y abrazar. Tienen huesos, músculos y articulaciones que trabajan juntos para el movimiento.',
+                    emoji: '💪',
+                    discovered: false,
+                    position: { x: 25, y: 45 },
+                    radius: 7,
+                    color: '#9C27B0',
+                    detectionThreshold: 5
+                },
+                { 
+                    id: 'pierna',
+                    name: 'Pierna', 
+                    description: 'Las piernas nos sostienen y nos permiten caminar, correr y saltar. Son fuertes para soportar todo el peso del cuerpo.',
+                    emoji: '🦵',
+                    discovered: false,
+                    position: { x: 35, y: 75 },
+                    radius: 8,
+                    color: '#009688',
+                    detectionThreshold: 5
+                }
+            ];
+            
+            // Inicializar contadores
+            totalPartsElement.textContent = totalPartsCount;
+            updateProgress();
+            
+            // Crear las zonas del cuerpo en la overlay
+            function createBodyZones() {
+                bodyOverlay.innerHTML = '';
+                
+                bodyZones.forEach(zone => {
+                    const zoneElement = document.createElement('div');
+                    zoneElement.className = 'body-zone';
+                    zoneElement.id = `zone-${zone.id}`;
+                    zoneElement.style.width = `${zone.radius * 2}%`;
+                    zoneElement.style.height = `${zone.radius * 2}%`;
+                    zoneElement.style.left = `${zone.position.x}%`;
+                    zoneElement.style.top = `${zone.position.y}%`;
+                    zoneElement.style.borderColor = zone.color;
+                    zoneElement.style.backgroundColor = zone.discovered ? 
+                        `${zone.color}40` : // Color semitransparente si está descubierto
+                        'rgba(255, 255, 255, 0.3)'; // Blanco semitransparente si no
+                    zoneElement.textContent = zone.discovered ? '✓' : '?';
+                    
+                    // Añadir tooltip con el nombre
+                    zoneElement.title = zone.name;
+                    
+                    bodyOverlay.appendChild(zoneElement);
+                });
+            }
+            
+            // Inicializar MediaPipe Hands
+            const hands = new Hands({
+                locateFile: (file) => {
+                    return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                }
+            });
+            
+            hands.setOptions({
+                maxNumHands: 2,
+                modelComplexity: 1,
+                minDetectionConfidence: 0.7,
+                minTrackingConfidence: 0.5
+            });
+            
+            // Iniciar la cámara y detección
+            startButton.addEventListener('click', async function() {
+                try {
+                    if (stream) {
+                        // Detener la cámara si ya está activa
+                        stream.getTracks().forEach(track => track.stop());
+                        startButton.textContent = 'Activar Cámara y Detección';
+                        isDetecting = false;
+                        detectionStatus.textContent = 'Cámara desactivada';
+                        debugText.textContent = 'Cámara detenida';
+                        fingerPointer.style.display = 'none';
+                        stream = null;
+                    } else {
+                        // Activar la cámara
+                        debugText.textContent = 'Iniciando cámara...';
+                        stream = await navigator.mediaDevices.getUserMedia({ 
+                            video: { 
+                                facingMode: 'environment',
+                                width: { ideal: 640 },
+                                height: { ideal: 480 }
+                            } 
+                        });
+                        
+                        video.srcObject = stream;
+                        startButton.textContent = 'Desactivar Cámara';
+                        isDetecting = true;
+                        detectionStatus.textContent = 'Iniciando detección...';
+                        
+                        // Configurar el tamaño del canvas
+                        video.addEventListener('loadedmetadata', () => {
+                            canvas.width = video.videoWidth;
+                            canvas.height = video.videoHeight;
+                            debugText.textContent = 'Cámara activada. Iniciando MediaPipe...';
+                            
+                            // Crear las zonas del cuerpo
+                            createBodyZones();
+                            
+                            // Inicializar MediaPipe con la función onResults
+                            hands.onResults((results) => {
+                                onHandResults(results);
+                                // Continuar procesando frames
+                                if (isDetecting) {
+                                    setTimeout(() => {
+                                        hands.send({image: video});
+                                    }, 100);
+                                }
+                            });
+                            
+                            // Iniciar el procesamiento
+                            hands.send({image: video});
+                            detectionStatus.textContent = 'Detectando punta del dedo...';
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error al acceder a la cámara:', error);
+                    debugText.textContent = 'Error: ' + error.message;
+                    alert('No se pudo acceder a la cámara. Asegúrate de permitir el acceso.');
+                }
+            });
+            
+            // Función que procesa los resultados de MediaPipe Hands
+            function onHandResults(results) {
+                // Limpiar el canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                    detectionStatus.textContent = 'Mano detectada!';
+                    debugText.textContent = `Manos detectadas: ${results.multiHandLandmarks.length}`;
+                    
+                    // Obtener los landmarks de la primera mano detectada
+                    const landmarks = results.multiHandLandmarks[0];
+                    
+                    // Dibujar los puntos de la mano
+                    drawLandmarks(ctx, landmarks, canvas.width, canvas.height);
+                    
+                    // Obtener la punta del dedo índice (landmark 8)
+                    const indexFingerTip = landmarks[8];
+                    
+                    // CORRECCIÓN: Convertir coordenadas normalizadas a píxeles (sin ajuste de espejo)
+                    // MediaPipe ya devuelve coordenadas corregidas para el espejo
+                    const x = indexFingerTip.x * canvas.width;
+                    const y = indexFingerTip.y * canvas.height;
+                    
+                    // Mostrar el puntero de la punta del dedo
+                    fingerPointer.style.display = 'block';
+                    fingerPointer.style.left = `${x}px`;
+                    fingerPointer.style.top = `${y}px`;
+                    
+                    // Dibujar un círculo en la punta del dedo índice
+                    ctx.beginPath();
+                    ctx.arc(x, y, 10, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'rgba(255, 0, 0, 0.7)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // Verificar si está apuntando a alguna zona del cuerpo
+                    checkFingerTipTarget(x, y);
+                } else {
+                    detectionStatus.textContent = 'Acerca tu mano a la cámara';
+                    debugText.textContent = 'No se detectaron manos. Asegúrate de tener buena iluminación.';
+                    fingerPointer.style.display = 'none';
+                }
+            }
+            
+            // Dibujar los landmarks de la mano (corregido)
+            function drawLandmarks(ctx, landmarks, width, height) {
+                ctx.fillStyle = 'red';
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 1;
+                
+                for (let i = 0; i < landmarks.length; i++) {
+                    // CORRECCIÓN: Sin ajuste de espejo - MediaPipe ya lo hace
+                    const x = landmarks[i].x * width;
+                    const y = landmarks[i].y * height;
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                
+                // Conectar los landmarks con líneas
+                const connections = [
+                    [0, 1, 2, 3, 4],       // Pulgar
+                    [0, 5, 6, 7, 8],       // Índice
+                    [0, 9, 10, 11, 12],    // Medio
+                    [0, 13, 14, 15, 16],   // Anular
+                    [0, 17, 18, 19, 20],   // Meñique
+                    [5, 9, 13, 17]         // Base de los dedos
+                ];
+                
+                ctx.lineWidth = 2;
+                
+                for (const connection of connections) {
+                    ctx.beginPath();
+                    for (let i = 0; i < connection.length; i++) {
+                        const point = landmarks[connection[i]];
+                        // CORRECCIÓN: Sin ajuste de espejo
+                        const x = point.x * width;
+                        const y = point.y * height;
+                        
+                        if (i === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    }
+                    ctx.stroke();
+                }
+            }
+            
+            // Verificar si la punta del dedo está apuntando a alguna zona del cuerpo
+            function checkFingerTipTarget(x, y) {
+                const currentTime = Date.now();
+                
+                // Enfriamiento para evitar detecciones múltiples rápidas
+                if (currentTime - lastDetectionTime < detectionCooldown) {
+                    return;
+                }
+                
+                // Convertir coordenadas de píxeles a porcentajes relativos al contenedor
+                const containerRect = bodyOverlay.getBoundingClientRect();
+                const xPercent = (x / containerRect.width) * 100;
+                const yPercent = (y / containerRect.height) * 100;
+                
+                debugText.textContent = `Punta del dedo en: X=${xPercent.toFixed(1)}%, Y=${yPercent.toFixed(1)}%`;
+                
+                // Verificar cada zona del cuerpo
+                for (const zone of bodyZones) {
+                    const distance = Math.sqrt(
+                        Math.pow(xPercent - zone.position.x, 2) + 
+                        Math.pow(yPercent - zone.position.y, 2)
+                    );
+                    
+                    // Calcular precisión (100% cuando está en el centro, 0% cuando está en el borde)
+                    const precision = Math.max(0, 100 - (distance / zone.radius * 100));
+                    precisionIndicator.textContent = `${Math.round(precision)}%`;
+                    
+                    // Si el dedo está lo suficientemente cerca de la zona del cuerpo
+                    if (distance < zone.detectionThreshold) {
+                        detectedPartElement.textContent = zone.name;
+                        partTitleElement.textContent = zone.name;
+                        partDescriptionElement.textContent = zone.description;
+                        partImageElement.textContent = zone.emoji;
+                        
+                        // Resaltar la zona
+                        const zoneElement = document.getElementById(`zone-${zone.id}`);
+                        if (zoneElement) {
+                            zoneElement.classList.add('zone-highlight');
+                            setTimeout(() => {
+                                zoneElement.classList.remove('zone-highlight');
+                            }, 2000);
+                        }
+                        
+                        // Marcar como descubierto si es la primera vez
+                        if (!zone.discovered) {
+                            zone.discovered = true;
+                            discoveredParts[zone.id] = true;
+                            updateProgress();
+                            
+                            // Actualizar la zona en la overlay
+                            if (zoneElement) {
+                                zoneElement.textContent = '✓';
+                                zoneElement.style.backgroundColor = `${zone.color}40`;
+                            }
+                            
+                            // Animación de éxito
+                            partImageElement.classList.add('success-animation');
+                            setTimeout(() => {
+                                partImageElement.classList.remove('success-animation');
+                            }, 2000);
+                            
+                            lastDetectionTime = currentTime;
+                            debugText.textContent = `¡${zone.name} detectada!`;
+                        }
+                        
+                        break;
+                    }
+                }
+            }
+            
+            // Actualizar barra de progreso y contador
+            function updateProgress() {
+                const discoveredCount = Object.keys(discoveredParts).length;
+                partsFoundElement.textContent = discoveredCount;
+                
+                const progressPercentage = (discoveredCount / totalPartsCount) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+                
+                // Mensaje de finalización
+                if (discoveredCount === totalPartsCount) {
+                    setTimeout(() => {
+                        alert('¡Felicidades! Has descubierto todas las partes del cuerpo humano.');
+                    }, 1000);
+                }
+            }
+            
+            // Inicializar las zonas del cuerpo
+            createBodyZones();
+        });
+    </script>
+</body>
+</html>

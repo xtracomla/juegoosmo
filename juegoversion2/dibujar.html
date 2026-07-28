@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pintura en el Aire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to right, #ff5e62, #ff9966);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: #ddd;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+            font-size: 1.1rem;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .color-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.active {
+            border-color: white;
+            transform: scale(1.15);
+        }
+        
+        .brush-size {
+            margin: 15px 0;
+        }
+        
+        .brush-size label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        #video {
+            width: 100%;
+            display: block;
+            background-color: #000;
+            transform: scaleX(-1); /* Espejo para comportamiento más natural */
+        }
+        
+        #canvas-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .target-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            border: 2px solid white;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        #start-btn {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+        }
+        
+        #start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        #clear-btn {
+            background: linear-gradient(to right, #ff5e62, #ff9966);
+            color: white;
+        }
+        
+        #clear-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        #save-btn {
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            color: white;
+        }
+        
+        #save-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .current-color {
+            width: 100%;
+            height: 60px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .status {
+            font-size: 1.2rem;
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .troubleshooting {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            text-align: left;
+            display: none;
+        }
+        
+        .troubleshooting h3 {
+            margin-bottom: 12px;
+            color: #ff9966;
+            text-align: center;
+        }
+        
+        .troubleshooting ul {
+            padding-left: 20px;
+        }
+        
+        .troubleshooting li {
+            margin-bottom: 10px;
+        }
+        
+        .examples {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .example {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .example img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+            
+            .instructions {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pintura en el Aire</h1>
+        <p class="subtitle">¡Dibuja en el aire con tus movimientos usando la cámara!</p>
+        
+        <div class="instructions">
+            <p><strong>Instrucciones:</strong></p>
+            <ol>
+                <li>Elige un color de pintura y prepárate con un objeto de ese color (bolígrafo, puntero, la yema del dedo con guante de color).</li>
+                <li>Haz clic en "Comenzar" y permite el acceso a la cámara.</li>
+                <li>Acerca el objeto de color al círculo central y muévelo para dibujar.</li>
+                <li>Usa "Borrar Todo" para comenzar de nuevo y "Guardar Dibujo" para descargar tu creación.</li>
+            </ol>
+        </div>
+        
+        <div class="color-options">
+            <div class="color-option active" style="background-color: #FF5252;" data-color="#FF5252"></div>
+            <div class="color-option" style="background-color: #FF4081;" data-color="#FF4081"></div>
+            <div class="color-option" style="background-color: #E040FB;" data-color="#E040FB"></div>
+            <div class="color-option" style="background-color: #7C4DFF;" data-color="#7C4DFF"></div>
+            <div class="color-option" style="background-color: #536DFE;" data-color="#536DFE"></div>
+            <div class="color-option" style="background-color: #448AFF;" data-color="#448AFF"></div>
+            <div class="color-option" style="background-color: #40C4FF;" data-color="#40C4FF"></div>
+            <div class="color-option" style="background-color: #18FFFF;" data-color="#18FFFF"></div>
+            <div class="color-option" style="background-color: #64FFDA;" data-color="#64FFDA"></div>
+            <div class="color-option" style="background-color: #69F0AE;" data-color="#69F0AE"></div>
+            <div class="color-option" style="background-color: #B2FF59;" data-color="#B2FF59"></div>
+            <div class="color-option" style="background-color: #EEFF41;" data-color="#EEFF41"></div>
+            <div class="color-option" style="background-color: #FFFF00;" data-color="#FFFF00"></div>
+            <div class="color-option" style="background-color: #FFD740;" data-color="#FFD740"></div>
+            <div class="color-option" style="background-color: #FFAB40;" data-color="#FFAB40"></div>
+            <div class="color-option" style="background-color: #FF6E40;" data-color="#FF6E40"></div>
+        </div>
+        
+        <div class="current-color" id="current-color-display" style="background-color: #FF5252;">
+            Color actual: Rojo
+        </div>
+        
+        <div class="brush-size">
+            <label for="brush-size">Tamaño del pincel: <span id="brush-size-value">10</span>px</label>
+            <input type="range" id="brush-size" min="5" max="30" value="10">
+        </div>
+        
+        <div class="camera-container">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas-overlay"></canvas>
+            <div class="target-circle"></div>
+        </div>
+        
+        <div class="status" id="status">
+            Presiona "Comenzar" para iniciar
+        </div>
+        
+        <div class="buttons">
+            <button id="start-btn">🎬 Comenzar</button>
+            <button id="clear-btn">🧹 Borrar Todo</button>
+            <button id="save-btn">💾 Guardar Dibujo</button>
+        </div>
+        
+        <div class="troubleshooting" id="troubleshooting">
+            <h3>🔍 Solución de Problemas de Cámara</h3>
+            <ul>
+                <li>Asegúrate de haber dado permiso para usar la cámara</li>
+                <li>Verifica que ninguna otra aplicación esté usando la cámara</li>
+                <li>Intenta actualizar la página y dar permiso again</li>
+                <li>Utiliza un objeto con color brillante y uniforme para mejor detección</li>
+                <li>La iluminación adecuada es crucial para un buen funcionamiento</li>
+            </ul>
+        </div>
+        
+        <div class="examples">
+            <div class="example">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyMCIgZmlsbD0iI0ZGNjY2NiIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iMzAiIHI9IjIwIiBmaWxsPSIjNjZGQjY2Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3MCIgcj0iMjAiIGZpbGw9IiM2NjY2RkYiLz48L3N2Zz4=" alt="Ejemplo 1">
+            </div>
+            <div class="example">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cG9seWxpbmUgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY0MDgxIiBzdHJva2Utd2lkdGg9IjgiIHBvaW50cz0iMjAsMjAgNTAsNDUgODAsMjAgODAsODAgMjAsODAgMjAsMjAiLz48L3N2Zz4=" alt="Ejemplo 2">
+            </div>
+            <div class="example">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cG9seWxpbmUgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZENzQwIiBzdHJva2Utd2lkdGg9IjgiIHBvaW50cz0iMjAsMjAgNTAsODAgODAsMjAiLz48L3N2Zz4=" alt="Ejemplo 3">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('video');
+            const canvasOverlay = document.getElementById('canvas-overlay');
+            const ctx = canvasOverlay.getContext('2d');
+            const startBtn = document.getElementById('start-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const statusDisplay = document.getElementById('status');
+            const currentColorDisplay = document.getElementById('current-color-display');
+            const troubleshooting = document.getElementById('troubleshooting');
+            const targetCircle = document.querySelector('.target-circle');
+            const brushSizeSlider = document.getElementById('brush-size');
+            const brushSizeValue = document.getElementById('brush-size-value');
+            
+            const colorOptions = document.querySelectorAll('.color-option');
+            
+            let stream = null;
+            let isPlaying = false;
+            let currentColor = '#FF5252';
+            let colorName = 'Rojo';
+            let brushSize = 10;
+            let lastX = null;
+            let lastY = null;
+            let isDrawing = false;
+            
+            // Configuración de detección de color
+            let tolerance = 0.5;
+            let saturationThreshold = 0.2;
+            
+            // Configurar el canvas overlay
+            function setupCanvas() {
+                canvasOverlay.width = video.videoWidth || 640;
+                canvasOverlay.height = video.videoHeight || 480;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+            }
+            
+            // Event listeners para los controles
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    colorOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    currentColor = this.getAttribute('data-color');
+                    
+                    // Actualizar la visualización del color actual
+                    const colorNames = {
+                        '#FF5252': 'Rojo', '#FF4081': 'Rosa', '#E040FB': 'Púrpura', '#7C4DFF': 'Violeta',
+                        '#536DFE': 'Azul oscuro', '#448AFF': 'Azul', '#40C4FF': 'Azul claro', '#18FFFF': 'Cian',
+                        '#64FFDA': 'Turquesa', '#69F0AE': 'Verde claro', '#B2FF59': 'Verde lima', '#EEFF41': 'Amarillo',
+                        '#FFFF00': 'Amarillo brillante', '#FFD740': 'Ámbar', '#FFAB40': 'Naranja', '#FF6E40': 'Naranja oscuro'
+                    };
+                    
+                    colorName = colorNames[currentColor] || currentColor;
+                    currentColorDisplay.style.backgroundColor = currentColor;
+                    currentColorDisplay.textContent = `Color actual: ${colorName}`;
+                });
+            });
+            
+            brushSizeSlider.addEventListener('input', function() {
+                brushSize = parseInt(this.value);
+                brushSizeValue.textContent = brushSize;
+            });
+            
+            startBtn.addEventListener('click', function() {
+                if (isPlaying) {
+                    stopPainting();
+                    startBtn.textContent = "🎬 Comenzar";
+                } else {
+                    initializeCamera();
+                }
+            });
+            
+            clearBtn.addEventListener('click', function() {
+                ctx.clearRect(0, 0, canvasOverlay.width, canvasOverlay.height);
+            });
+            
+            saveBtn.addEventListener('click', function() {
+                if (!isPlaying) return;
+                
+                // Crear un canvas temporal para guardar la imagen
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = canvasOverlay.width;
+                tempCanvas.height = canvasOverlay.height;
+                const tempCtx = tempCanvas.getContext('2d');
+                
+                // Dibujar el fondo y luego el contenido del canvas overlay
+                tempCtx.fillStyle = '#000';
+                tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                tempCtx.drawImage(canvasOverlay, 0, 0);
+                
+                // Crear un enlace de descarga
+                const link = document.createElement('a');
+                link.download = `pintura-en-aire-${new Date().getTime()}.png`;
+                link.href = tempCanvas.toDataURL('image/png');
+                link.click();
+            });
+            
+            // Inicializar la cámara
+            async function initializeCamera() {
+                try {
+                    troubleshooting.style.display = "none";
+                    statusDisplay.textContent = "Conectando con la cámara...";
+                    
+                    if (stream) {
+                        stream.getTracks().forEach(track => track.stop());
+                    }
+                    
+                    const constraints = {
+                        video: {
+                            facingMode: "environment",
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        }
+                    };
+                    
+                    stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    video.srcObject = stream;
+                    
+                    await new Promise((resolve) => {
+                        video.onloadedmetadata = () => {
+                            video.play();
+                            resolve();
+                        };
+                    });
+                    
+                    startPainting();
+                    startBtn.textContent = "⏸️ Pausar";
+                    
+                } catch (error) {
+                    console.error("Error al acceder a la cámara:", error);
+                    statusDisplay.textContent = "Error al acceder a la cámara. Haz clic en Comenzar para reintentar.";
+                    troubleshooting.style.display = "block";
+                }
+            }
+            
+            function startPainting() {
+                isPlaying = true;
+                setupCanvas();
+                targetCircle.style.display = "block";
+                statusDisplay.textContent = "¡Mueve tu objeto de color para dibujar!";
+                
+                // Iniciar el bucle de detección de color
+                detectColorLoop();
+            }
+            
+            function stopPainting() {
+                isPlaying = false;
+                targetCircle.style.display = "none";
+                statusDisplay.textContent = "Pintura pausada. Presiona Comenzar para reiniciar.";
+                
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    video.srcObject = null;
+                }
+            }
+            
+            function detectColorLoop() {
+                if (!isPlaying) return;
+                
+                try {
+                    const color = getDominantColor();
+                    const hslColor = rgbToHsl(color.r, color.g, color.b);
+                    
+                    // Comprobar si el color detectado está dentro del rango del color seleccionado
+                    const targetRgb = hexToRgb(currentColor);
+                    const targetHsl = rgbToHsl(targetRgb.r, targetRgb.g, targetRgb.b);
+                    
+                    const hDiff = Math.min(
+                        Math.abs(hslColor.h - targetHsl.h),
+                        360 - Math.abs(hslColor.h - targetHsl.h)
+                    ) / 180;
+                    
+                    const sDiff = Math.abs(hslColor.s - targetHsl.s) / 100;
+                    const lDiff = Math.abs(hslColor.l - targetHsl.l) / 100;
+                    
+                    const totalDiff = (hDiff * 0.7) + (sDiff * 0.2) + (lDiff * 0.1);
+                    const isSaturated = hslColor.s >= saturationThreshold * 100;
+                    
+                    if (totalDiff <= tolerance && isSaturated) {
+                        // Calcular la posición del objeto en el canvas
+                        const x = (video.videoWidth / 2) - (targetCircle.offsetWidth / 2);
+                        const y = (video.videoHeight / 2) - (targetCircle.offsetHeight / 2);
+                        
+                        // Dibujar en el canvas
+                        if (lastX !== null && lastY !== null) {
+                            ctx.beginPath();
+                            ctx.lineWidth = brushSize;
+                            ctx.strokeStyle = currentColor;
+                            ctx.moveTo(lastX, lastY);
+                            ctx.lineTo(x, y);
+                            ctx.stroke();
+                        }
+                        
+                        lastX = x;
+                        lastY = y;
+                        isDrawing = true;
+                    } else {
+                        // Detener el dibujo cuando no se detecta el color
+                        if (isDrawing) {
+                            lastX = null;
+                            lastY = null;
+                            isDrawing = false;
+                        }
+                    }
+                } catch (error) {
+                    console.error("Error en detección de color:", error);
+                }
+                
+                // Continuar el bucle
+                requestAnimationFrame(detectColorLoop);
+            }
+            
+            // Obtener el color dominante del video
+            function getDominantColor() {
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const radius = 50;
+                
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                
+                let r = 0, g = 0, b = 0;
+                let count = 0;
+                
+                for (let y = centerY - radius; y < centerY + radius; y++) {
+                    for (let x = centerX - radius; x < centerX + radius; x++) {
+                        if (Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2) <= Math.pow(radius, 2)) {
+                            const index = (y * canvas.width + x) * 4;
+                            r += imageData[index];
+                            g += imageData[index + 1];
+                            b += imageData[index + 2];
+                            count++;
+                        }
+                    }
+                }
+                
+                r = Math.floor(r / count);
+                g = Math.floor(g / count);
+                b = Math.floor(b / count);
+                
+                return { r, g, b };
+            }
+            
+            // Convertir RGB a HSL
+            function rgbToHsl(r, g, b) {
+                r /= 255;
+                g /= 255;
+                b /= 255;
+                
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                let h, s, l = (max + min) / 2;
+                
+                if (max === min) {
+                    h = s = 0;
+                } else {
+                    const d = max - min;
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                    
+                    switch (max) {
+                        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                        case g: h = (b - r) / d + 2; break;
+                        case b: h = (r - g) / d + 4; break;
+                    }
+                    
+                    h /= 6;
+                }
+                
+                return {
+                    h: Math.round(h * 360),
+                    s: Math.round(s * 100),
+                    l: Math.round(l * 100)
+                };
+            }
+            
+            // Convertir HEX a RGB
+            function hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? {
+                    r: parseInt(result[1], 16),
+                    g: parseInt(result[2], 16),
+                    b: parseInt(result[3], 16)
+                } : { r: 0, g: 0, b: 0 };
+            }
+        });
+    </script>
+</body>
+</html>

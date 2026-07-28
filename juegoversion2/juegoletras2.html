@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprendamos las Letras</title>
+    <style>
+        :root {
+            --primary-color: #4e7ae6;
+            --secondary-color: #7c4dff;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --warning-color: #ff9800;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .score-container {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .current-letter-container {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .current-letter {
+            font-size: 1.5rem;
+            margin-left: 5px;
+            background-color: white;
+            color: var(--primary-color);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .score-label, .letter-label {
+            margin-right: 5px;
+        }
+
+        .btn-config {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .btn-config:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        #youtubePlayer {
+            margin-bottom: 25px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+
+        #cameraView {
+            text-align: center;
+            margin-bottom: 25px;
+            display: none; /* Oculto inicialmente */
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 20px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+
+        #webcam {
+            width: 100%;
+            display: block;
+            border: 3px solid var(--primary-color);
+            border-radius: var(--border-radius);
+        }
+
+        .scanning-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-sizing: border-box;
+            pointer-events: none;
+            animation: scanning 2s infinite ease-in-out;
+        }
+
+        @keyframes scanning {
+            0%, 100% {
+                border-color: rgba(255, 255, 255, 0.5);
+                box-shadow: 0 0 10px rgba(78, 122, 230, 0);
+            }
+            50% {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 20px var(--primary-color);
+            }
+        }
+
+        #instructionBox {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin: 15px 0;
+            box-shadow: var(--box-shadow);
+        }
+
+        #feedback {
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 24px;
+            font-size: 1.1rem;
+        }
+
+        .feedback-correct {
+            color: var(--success-color);
+        }
+
+        .feedback-incorrect {
+            color: var(--error-color);
+        }
+
+        .feedback-warning {
+            color: var(--warning-color);
+        }
+
+        #scanStatus {
+            font-style: italic;
+            color: var(--text-light);
+        }
+
+        .progress-container {
+            margin-top: 30px;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #f1f3f5;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header-info {
+                margin-top: 10px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            #youtubePlayer {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 1.5rem;
+            }
+            
+            #youtubePlayer {
+                height: 200px;
+            }
+            
+            #instructionBox {
+                padding: 10px;
+            }
+        }
+
+        @keyframes scoreUpdate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); color: #4caf50; }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes letterPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .score-updated {
+            animation: scoreUpdate 0.5s ease;
+        }
+        
+        .letter-pulse {
+            animation: letterPulse 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Aprendamos las Letras</h1>
+            <div class="header-info">
+                <div class="score-container">
+                    <span class="score-label">Puntuación:</span>
+                    <span id="scoreValue">0</span>
+                </div>
+                <div class="current-letter-container">
+                    <span class="letter-label">Letra:</span>
+                    <div id="currentLetter" class="current-letter">-</div>
+                </div>
+                <button id="configBtn" class="btn-config">⚙️</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Reproductor de YouTube -->
+            <div id="youtubePlayer"></div>
+
+            <!-- Cámara y verificación -->
+            <div id="cameraView">
+                <div class="camera-container">
+                    <video id="webcam" autoplay playsinline muted></video>
+                    <div class="scanning-overlay"></div>
+                </div>
+                <div id="instructionBox">
+                    <p>¡Enfoca el código QR de la letra <strong id="expectedLetterText">A</strong> con la cámara!</p>
+                </div>
+                <div id="feedback"></div>
+                <p id="scanStatus">Preparando cámara...</p>
+            </div>
+
+            <!-- Panel de progreso -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressText">0/0 letras completadas</span>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Actividad educativa para aprender el alfabeto</p>
+        </footer>
+    </div>
+
+    <!-- Cargar APIs -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script>
+        // Variables globales
+        let scanActive = false;
+        let player;
+        let isCameraReady = false;
+        let lastCheckpointNotified = -1;
+        let scanInterval;
+        let currentQR = null;
+        let lastDetectedQR = null;
+        let qrDetectionCooldown = false;
+        let score = 0;
+
+        const videoElement = document.getElementById('webcam');
+        const scoreValueElement = document.getElementById('scoreValue');
+        const currentLetterElement = document.getElementById('currentLetter');
+        const progressFillElement = document.getElementById('progressFill');
+        const progressTextElement = document.getElementById('progressText');
+
+        // Cargar configuración
+        const savedConfig = localStorage.getItem('juegoLetrasConfig');
+        let config = {
+            videoId: 'yxI-Ek7PIDk',
+            checkpoints: [
+                { time: 48, letter: 'A' }, { time: 72, letter: 'B' }, { time: 96, letter: 'C' },
+                { time: 122, letter: 'D' }, { time: 148, letter: 'E' }, { time: 174, letter: 'F' },
+                { time: 198, letter: 'G' }, { time: 223, letter: 'H' }, { time: 249, letter: 'I' },
+                { time: 273, letter: 'J' }, { time: 297, letter: 'K' }, { time: 323, letter: 'L' },
+                { time: 346, letter: 'M' }, { time: 372, letter: 'N' }, { time: 397, letter: 'O' },
+                { time: 422, letter: 'P' }, { time: 447, letter: 'Q' }, { time: 472, letter: 'R' },
+                { time: 497, letter: 'S' }, { time: 521, letter: 'T' }, { time: 546, letter: 'U' },
+                { time: 571, letter: 'V' }, { time: 595, letter: 'W' }, { time: 620, letter: 'X' },
+                { time: 645, letter: 'Y' }, { time: 665, letter: 'Z' }
+            ]
+        };
+
+        if (savedConfig) {
+            config = JSON.parse(savedConfig);
+        }
+
+        const checkpoints = config.checkpoints;
+        let currentCheckpoint = 0;
+
+        // Función para actualizar la letra actual
+        function updateCurrentLetter(letter) {
+            currentLetterElement.textContent = letter;
+            currentLetterElement.classList.add('letter-pulse');
+            setTimeout(() => {
+                currentLetterElement.classList.remove('letter-pulse');
+            }, 500);
+        }
+
+        // Sistema de puntuación
+        function updateScore(points) {
+            score += points;
+            scoreValueElement.textContent = score;
+            
+            // Efecto visual al actualizar puntuación
+            scoreValueElement.classList.add('score-updated');
+            setTimeout(() => {
+                scoreValueElement.classList.remove('score-updated');
+            }, 500);
+        }
+
+        // Actualizar barra de progreso
+        function updateProgress() {
+            const progress = (currentCheckpoint / checkpoints.length) * 100;
+            progressFillElement.style.width = `${progress}%`;
+            progressTextElement.textContent = `${currentCheckpoint}/${checkpoints.length} letras completadas`;
+        }
+
+        // Función de voz
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                utterance.lang = 'es-ES';
+                const voices = window.speechSynthesis.getVoices();
+                const loudVoice = voices.find(v => (v.lang === 'es-ES' && v.name.includes('Loud')) || voices.find(v => v.lang === 'es-ES'));
+                if (loudVoice) utterance.voice = loudVoice;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Inicializar cámara para QR
+        async function initCamera() {
+            try {
+                document.getElementById('scanStatus').textContent = "Activando cámara...";
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+                videoElement.srcObject = stream;
+                videoElement.onplaying = () => {
+                    isCameraReady = true;
+                    document.getElementById('scanStatus').textContent = "Cámara lista - Escanea el código QR";
+                };
+            } catch (err) {
+                console.error("Error al acceder a la cámara:", err);
+                document.getElementById('feedback').textContent = "Error: Permisos de cámara no otorgados.";
+                document.getElementById('feedback').className = 'feedback-incorrect';
+                speak("Por favor, permite el acceso a la cámara para jugar.");
+            }
+        }
+
+        // Función de escaneo QR
+        function startQRScan() {
+            if (scanActive) return;
+            scanActive = true;
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            scanInterval = setInterval(() => {
+                if (!isCameraReady || !scanActive) return;
+                
+                // Asegurarse de que el video esté listo
+                if (videoElement.readyState === videoElement.HAVE_ENOUGH_DATA) {
+                    canvas.width = videoElement.videoWidth;
+                    canvas.height = videoElement.videoHeight;
+                    ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    
+                    try {
+                        const qrCode = jsQR(imageData.data, imageData.width, imageData.height);
+                        if (qrCode && qrCode.data !== lastDetectedQR) {
+                            lastDetectedQR = qrCode.data;
+                            const detectedLetter = qrCode.data.trim().toUpperCase();
+                            const expectedLetter = checkpoints[currentCheckpoint].letter;
+                            document.getElementById('scanStatus').textContent = `Detectado: ${detectedLetter}`;
+                            
+                            if (detectedLetter === expectedLetter) {
+                                handleCorrectQR();
+                            } else {
+                                handleIncorrectQR(detectedLetter);
+                            }
+                            
+                            qrDetectionCooldown = true;
+                            setTimeout(() => {
+                                qrDetectionCooldown = false;
+                                lastDetectedQR = null;
+                            }, 2000);
+                        }
+                    } catch (error) {
+                        console.error("Error en el escaneo QR:", error);
+                    }
+                }
+            }, 500);
+        }
+
+        function handleCorrectQR() {
+            scanActive = false;
+            clearInterval(scanInterval);
+            const expectedLetter = checkpoints[currentCheckpoint].letter;
+            document.getElementById('feedback').textContent = "¡Correcto! +10 puntos";
+            document.getElementById('feedback').className = 'feedback-correct';
+            updateScore(10);
+            speak("Correcto");
+            document.getElementById('cameraView').style.display = 'none';
+            document.getElementById('scanStatus').textContent = "Preparado para siguiente letra";
+            currentCheckpoint++;
+            updateProgress();
+            
+            if (currentCheckpoint < checkpoints.length) {
+                // Actualizar la letra actual a "-" mientras se reproduce el video
+                updateCurrentLetter("-");
+                player.playVideo();
+            } else {
+                // Juego completado
+                updateScore(50); // Bono por completar todas las letras
+                speak("¡Felicidades! Completaste todas las letras.");
+                document.getElementById('feedback').textContent = "¡Juego completado! +50 puntos";
+                document.getElementById('scanStatus').textContent = "Actividad finalizada";
+                updateCurrentLetter("✓");
+            }
+        }
+
+        function handleIncorrectQR(detectedLetter) {
+            const expectedLetter = checkpoints[currentCheckpoint].letter;
+            document.getElementById('feedback').textContent = `QR incorrecto. Esperaba: ${expectedLetter}`;
+            document.getElementById('feedback').className = 'feedback-incorrect';
+            updateScore(-5); // Penalización por QR incorrecto
+            speak(`Incorrecto. Busca la letra ${expectedLetter}.`);
+            setTimeout(() => {
+                if (document.getElementById('cameraView').style.display === 'block') {
+                    document.getElementById('feedback').textContent = "";
+                    document.getElementById('feedback').className = '';
+                }
+            }, 2000);
+        }
+
+        // YouTube Player API
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtubePlayer', {
+                height: '360',
+                width: '640',
+                videoId: config.videoId,
+                playerVars: {
+                    'playsinline': 1,
+                    'modestbranding': 1,
+                    'rel': 0
+                },
+                events: {
+                    'onReady': (event) => {
+                        event.target.playVideo();
+                        startQRScan();
+                        updateProgress(); // Inicializar barra de progreso
+                        updateCurrentLetter("-"); // Letra inicial
+                    },
+                    'onStateChange': (event) => {
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            checkTime();
+                        }
+                    }
+                }
+            });
+        }
+
+        function checkTime() {
+            if (player.getPlayerState() === YT.PlayerState.PLAYING) {
+                if (currentCheckpoint < checkpoints.length) {
+                    const checkpoint = checkpoints[currentCheckpoint];
+                    const currentTime = player.getCurrentTime();
+                    if (currentTime >= checkpoint.time && lastCheckpointNotified !== currentCheckpoint) {
+                        player.pauseVideo();
+                        document.getElementById('cameraView').style.display = 'block';
+                        document.getElementById('expectedLetterText').textContent = checkpoint.letter;
+                        updateCurrentLetter(checkpoint.letter); // Actualizar la letra visible
+                        document.getElementById('feedback').textContent = "";
+                        document.getElementById('feedback').className = '';
+                        document.getElementById('scanStatus').textContent = "Escaneando...";
+                        speak(`Escanea la letra ${checkpoint.letter}`);
+                        lastCheckpointNotified = currentCheckpoint;
+                        lastDetectedQR = null;
+                        startQRScan();
+                    }
+                }
+                requestAnimationFrame(checkTime);
+            }
+        }
+
+        // Cargar YouTube API
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.body.appendChild(tag);
+
+        // Inicializar la aplicación cuando la página cargue
+        window.onload = function() {
+            initCamera();
+            
+            // Añadir event listener para el botón de configuración
+            document.getElementById('configBtn').addEventListener('click', function() {
+                if (confirm('¿Ir a la configuración? El juego se reiniciará.')) {
+                    window.location.href = 'configjuegoletras.html';
+                }
+            });
+        };
+    </script>
+</body>
+</html>

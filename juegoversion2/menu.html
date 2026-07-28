@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Juegos Educativos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/menu.css">
+</head>
+<body>
+    <!-- Barra de navegación superior -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="navbar-brand">Sistema Educativo</span>
+        </div>
+        <div class="navbar-right">
+            <span class="user-info"><i class="fas fa-user"></i> Usuario: Ana García</span>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Menú lateral -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-gamepad"></i> Menú de Juegos</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="#" class="menu-item active" data-content="letras-qr">
+                        <i class="fas fa-qrcode"></i> Letras con QR
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-content="adivina-numero">
+                        <i class="fas fa-question-circle"></i> Adivina el Número
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-content="tres-en-raya">
+                        <i class="fas fa-times"></i> Tres en Raya
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-content="memorama">
+                        <i class="fas fa-clone"></i> Memorama
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" data-content="preguntas">
+                        <i class="fas fa-question"></i> Preguntas y Respuestas
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="main-content" id="mainContent">
+            <!-- Contenido para Letras con QR (activo por defecto) -->
+            <div class="content-section active" id="letras-qr">
+                <header>
+                    <h1><i class="fas fa-qrcode"></i> Aprendamos las Letras con QR</h1>
+                    <p>Escanea los códigos QR que coincidan con la letra mostrada en el video</p>
+                </header>
+
+                <!-- Panel de progreso -->
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">Progreso: 0/26</div>
+                </div>
+
+                <!-- Reproductor de YouTube -->
+                <div class="video-container">
+                    <div id="youtubePlayer"></div>
+                </div>
+
+                <!-- Cámara y verificación -->
+                <div class="camera-container" id="cameraView">
+                    <div class="camera-header">
+                        <h2><i class="fas fa-camera"></i> Escáner de QR</h2>
+                    </div>
+                    
+                    <!-- Display de letra actual -->
+                    <div class="letter-display">
+                        <div class="letter-title">Escanea la letra:</div>
+                        <div class="letter-container">
+                            <div class="letter-case uppercase">
+                                <div class="case-label">MAYÚSCULA</div>
+                                <div class="letter" id="expectedLetterUpper">A</div>
+                            </div>
+                            <div class="letter-case lowercase">
+                                <div class="case-label">minúscula</div>
+                                <div class="letter" id="expectedLetterLower">a</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="camera-feed">
+                        <video id="webcam" autoplay playsinline muted></video>
+                        <div class="scanning-overlay">
+                            <div class="scanning-line"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="feedback-container">
+                        <div id="feedback"></div>
+                        <div id="scanStatus">Preparando cámara...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenido para Adivina el Número -->
+            <div class="content-section" id="adivina-numero">
+                <h2>Adivina el Número</h2>
+                <p>Contenido del juego Adivina el Número</p>
+            </div>
+
+            <!-- Contenido para Tres en Raya -->
+            <div class="content-section" id="tres-en-raya">
+                <h2>Tres en Raya</h2>
+                <p>Contenido del juego Tres en Raya</p>
+            </div>
+
+            <!-- Contenido para Memorama -->
+            <div class="content-section" id="memorama">
+                <h2>Memorama</h2>
+                <p>Contenido del juego Memorama</p>
+            </div>
+
+            <!-- Contenido para Preguntas y Respuestas -->
+            <div class="content-section" id="preguntas">
+                <h2>Preguntas y Respuestas</h2>
+                <p>Contenido del juego Preguntas y Respuestas</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Cargar APIs -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="./js/menu.js"></script>
+</body>
+</html>

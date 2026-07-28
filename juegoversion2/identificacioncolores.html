@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Reconocimiento de Colores Mejorado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .score-container {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .target-color {
+            font-weight: bold;
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+        
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        #video {
+            width: 100%;
+            display: block;
+            background-color: #000;
+        }
+        
+        .target-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border: 3px solid white;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.3);
+        }
+        
+        .color-preview {
+            width: 100%;
+            height: 60px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        #capture-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        #capture-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+        
+        #start-btn {
+            background-color: #FF5722;
+            color: white;
+        }
+        
+        #start-btn:hover {
+            background-color: #E64A19;
+            transform: scale(1.05);
+        }
+        
+        #calibrate-btn {
+            background-color: #9C27B0;
+            color: white;
+        }
+        
+        #calibrate-btn:hover {
+            background-color: #7B1FA2;
+            transform: scale(1.05);
+        }
+        
+        .feedback {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .success {
+            background-color: rgba(76, 175, 80, 0.3);
+            color: #fff;
+        }
+        
+        .error {
+            background-color: rgba(244, 67, 54, 0.3);
+            color: #fff;
+        }
+        
+        .neutral {
+            background-color: rgba(33, 150, 243, 0.3);
+            color: #fff;
+        }
+        
+        .settings-panel {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .settings-panel h3 {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .slider-container {
+            margin: 10px 0;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .slider-container input {
+            width: 100%;
+        }
+        
+        .value-display {
+            display: inline-block;
+            width: 40px;
+            text-align: right;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .instructions {
+                font-size: 1rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+            
+            .target-circle {
+                width: 80px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Caza de Colores Mejorado 🎨</h1>
+        
+        <div class="score-container">
+            Puntuación: <span id="score">0</span>
+        </div>
+        
+        <div class="instructions">
+            <p>¡Encuentra un objeto del color que se te pide y muéstralo a la cámara!</p>
+            <p>Centra el objeto en el círculo para una mejor detección.</p>
+        </div>
+        
+        <div class="target-color" id="target-color-display">
+            ¡Haz clic en comenzar!
+        </div>
+        
+        <div class="camera-container">
+            <video id="video" autoplay playsinline></video>
+            <div class="target-circle"></div>
+        </div>
+        
+        <div class="color-preview" id="color-preview"></div>
+        
+        <div class="buttons">
+            <button id="start-btn">Comenzar Juego</button>
+            <button id="capture-btn">Capturar Color</button>
+            <button id="calibrate-btn">Calibrar</button>
+        </div>
+        
+        <div class="feedback neutral" id="feedback">
+            Presiona "Comenzar Juego" para iniciar
+        </div>
+        
+        <div class="settings-panel">
+            <h3>Ajustes de Sensibilidad</h3>
+            <div class="slider-container">
+                <label for="sensitivity">Tolerancia de color: <span id="sensitivity-value" class="value-display">50</span>%</label>
+                <input type="range" id="sensitivity" min="10" max="90" value="50">
+            </div>
+            <div class="slider-container">
+                <label for="saturation">Umbral de saturación: <span id="saturation-value" class="value-display">20</span>%</label>
+                <input type="range" id="saturation" min="5" max="50" value="20">
+            </div>
+            <div class="slider-container">
+                <label for="brightness">Umbral de brillo: <span id="brightness-value" class="value-display">15</span>%</label>
+                <input type="range" id="brightness" min="5" max="50" value="15">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('video');
+            const startBtn = document.getElementById('start-btn');
+            const captureBtn = document.getElementById('capture-btn');
+            const calibrateBtn = document.getElementById('calibrate-btn');
+            const colorPreview = document.getElementById('color-preview');
+            const feedback = document.getElementById('feedback');
+            const scoreDisplay = document.getElementById('score');
+            const targetColorDisplay = document.getElementById('target-color-display');
+            const sensitivitySlider = document.getElementById('sensitivity');
+            const saturationSlider = document.getElementById('saturation');
+            const brightnessSlider = document.getElementById('brightness');
+            const sensitivityValue = document.getElementById('sensitivity-value');
+            const saturationValue = document.getElementById('saturation-value');
+            const brightnessValue = document.getElementById('brightness-value');
+            
+            let stream = null;
+            let score = 0;
+            let targetColor = null;
+            let isPlaying = false;
+            let isCalibrating = false;
+            let tolerance = 0.5; // Tolerancia inicial (50%)
+            let saturationThreshold = 0.2; // Umbral de saturación (20%)
+            let brightnessThreshold = 0.15; // Umbral de brillo (15%)
+            
+            // Paleta de colores para el juego (en HSL para mejor detección)
+            const colors = [
+                { name: 'rojo', h: 0, s: 100, l: 50 },
+                { name: 'naranja', h: 30, s: 100, l: 50 },
+                { name: 'amarillo', h: 60, s: 100, l: 50 },
+                { name: 'verde', h: 120, s: 100, l: 50 },
+                { name: 'azul', h: 240, s: 100, l: 50 },
+                { name: 'morado', h: 270, s: 100, l: 50 },
+                { name: 'rosa', h: 330, s: 100, l: 50 },
+                { name: 'marrón', h: 30, s: 75, l: 25 }
+            ];
+            
+            // Actualizar valores de los sliders
+            sensitivitySlider.addEventListener('input', function() {
+                tolerance = this.value / 100;
+                sensitivityValue.textContent = this.value;
+            });
+            
+            saturationSlider.addEventListener('input', function() {
+                saturationThreshold = this.value / 100;
+                saturationValue.textContent = this.value;
+            });
+            
+            brightnessSlider.addEventListener('input', function() {
+                brightnessThreshold = this.value / 100;
+                brightnessValue.textContent = this.value;
+            });
+            
+            // Inicializar la cámara
+            startBtn.addEventListener('click', async function() {
+                try {
+                    if (stream) {
+                        stream.getTracks().forEach(track => track.stop());
+                    }
+                    
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: "environment" } 
+                    });
+                    video.srcObject = stream;
+                    
+                    // Iniciar juego
+                    startGame();
+                    
+                    feedback.textContent = "¡Encuentra un objeto de color " + targetColor.name + "!";
+                    feedback.className = "feedback neutral";
+                    
+                } catch (error) {
+                    console.error("Error al acceder a la cámara:", error);
+                    feedback.textContent = "Error al acceder a la cámara. Asegúrate de dar los permisos necesarios.";
+                    feedback.className = "feedback error";
+                }
+            });
+            
+            // Modo calibración
+            calibrateBtn.addEventListener('click', function() {
+                isCalibrating = !isCalibrating;
+                if (isCalibrating) {
+                    calibrateBtn.style.backgroundColor = "#4CAF50";
+                    calibrateBtn.textContent = "Finalizar Calibración";
+                    feedback.textContent = "Modo calibración: Muestra diferentes objetos del color objetivo";
+                    feedback.className = "feedback neutral";
+                } else {
+                    calibrateBtn.style.backgroundColor = "#9C27B0";
+                    calibrateBtn.textContent = "Calibrar";
+                    feedback.textContent = "Calibración completada. ¡Continúa jugando!";
+                    setTimeout(() => {
+                        if (isPlaying) {
+                            feedback.textContent = "¡Encuentra un objeto de color " + targetColor.name + "!";
+                        }
+                    }, 2000);
+                }
+            });
+            
+            // Capturar color
+            captureBtn.addEventListener('click', function() {
+                if (!isPlaying) {
+                    feedback.textContent = "Primero debes comenzar el juego";
+                    feedback.className = "feedback error";
+                    return;
+                }
+                
+                const color = getDominantColor();
+                const hslColor = rgbToHsl(color.r, color.g, color.b);
+                colorPreview.style.backgroundColor = `rgb(${color.r}, ${color.g}, ${color.b})`;
+                
+                if (isCalibrating) {
+                    feedback.textContent = "Color muestreado para calibración. Muestra más variaciones o finaliza calibración.";
+                    feedback.className = "feedback neutral";
+                    // Aquí se podrían guardar muestras para mejorar el algoritmo
+                    return;
+                }
+                
+                checkColorMatch(hslColor);
+            });
+            
+            // Obtener el color dominante del video
+            function getDominantColor() {
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Muestra un área circular en el centro (donde está el objetivo)
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const radius = 50; // Radio del área circular a muestrear
+                
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                
+                let r = 0, g = 0, b = 0;
+                let count = 0;
+                
+                // Solo muestrear píxeles dentro del círculo central
+                for (let y = centerY - radius; y < centerY + radius; y++) {
+                    for (let x = centerX - radius; x < centerX + radius; x++) {
+                        // Verificar si el píxel está dentro del círculo
+                        if (Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2) <= Math.pow(radius, 2)) {
+                            const index = (y * canvas.width + x) * 4;
+                            r += imageData[index];
+                            g += imageData[index + 1];
+                            b += imageData[index + 2];
+                            count++;
+                        }
+                    }
+                }
+                
+                // Calcular promedios
+                r = Math.floor(r / count);
+                g = Math.floor(g / count);
+                b = Math.floor(b / count);
+                
+                return { r, g, b };
+            }
+            
+            // Convertir RGB a HSL (mejor para comparar colores)
+            function rgbToHsl(r, g, b) {
+                r /= 255;
+                g /= 255;
+                b /= 255;
+                
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                let h, s, l = (max + min) / 2;
+                
+                if (max === min) {
+                    h = s = 0; // Achromatic
+                } else {
+                    const d = max - min;
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                    
+                    switch (max) {
+                        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                        case g: h = (b - r) / d + 2; break;
+                        case b: h = (r - g) / d + 4; break;
+                    }
+                    
+                    h /= 6;
+                }
+                
+                return {
+                    h: Math.round(h * 360),
+                    s: Math.round(s * 100),
+                    l: Math.round(l * 100)
+                };
+            }
+            
+            // Comenzar nuevo juego
+            function startGame() {
+                isPlaying = true;
+                score = 0;
+                scoreDisplay.textContent = score;
+                targetColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Convertir HSL a RGB para mostrar el color
+                const rgbColor = hslToRgb(targetColor.h / 360, targetColor.s / 100, targetColor.l / 100);
+                const hexColor = `#${((1 << 24) + (rgbColor.r << 16) + (rgbColor.g << 8) + rgbColor.b).toString(16).slice(1)}`;
+                
+                targetColorDisplay.textContent = "¡Muéstrame algo de color " + targetColor.name + "!";
+                targetColorDisplay.style.backgroundColor = hexColor;
+                targetColorDisplay.style.color = getContrastColor(hexColor);
+                
+                feedback.textContent = "¡Encuentra un objeto de color " + targetColor.name + "!";
+                feedback.className = "feedback neutral";
+            }
+            
+            // Convertir HSL a RGB
+            function hslToRgb(h, s, l) {
+                let r, g, b;
+                
+                if (s === 0) {
+                    r = g = b = l; // Achromatic
+                } else {
+                    const hue2rgb = (p, q, t) => {
+                        if (t < 0) t += 1;
+                        if (t > 1) t -= 1;
+                        if (t < 1/6) return p + (q - p) * 6 * t;
+                        if (t < 1/2) return q;
+                        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                        return p;
+                    };
+                    
+                    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                    const p = 2 * l - q;
+                    
+                    r = hue2rgb(p, q, h + 1/3);
+                    g = hue2rgb(p, q, h);
+                    b = hue2rgb(p, q, h - 1/3);
+                }
+                
+                return {
+                    r: Math.round(r * 255),
+                    g: Math.round(g * 255),
+                    b: Math.round(b * 255)
+                };
+            }
+            
+            // Verificar si el color coincide (usando HSL para mejor precisión)
+            function checkColorMatch(capturedColor) {
+                // Calcular diferencia en el espacio HSL (más perceptualmente uniforme)
+                const hDiff = Math.min(
+                    Math.abs(capturedColor.h - targetColor.h),
+                    360 - Math.abs(capturedColor.h - targetColor.h)
+                ) / 180; // Normalizar a 0-1
+                
+                const sDiff = Math.abs(capturedColor.s - targetColor.s) / 100;
+                const lDiff = Math.abs(capturedColor.l - targetColor.l) / 100;
+                
+                // Ponderar diferencias (el tono es más importante)
+                const totalDiff = (hDiff * 0.7) + (sDiff * 0.2) + (lDiff * 0.1);
+                
+                // Verificar si el color tiene suficiente saturación y brillo
+                const isSaturated = capturedColor.s >= saturationThreshold * 100;
+                const isBright = capturedColor.l >= brightnessThreshold * 100;
+                const isDark = capturedColor.l <= (1 - brightnessThreshold) * 100;
+                
+                // Para colores como marrón, necesitamos ajustar los criterios
+                const isBrownLike = targetColor.name === 'marrón';
+                
+                if (totalDiff <= tolerance && 
+                   (isSaturated || isBrownLike) && 
+                   (isBright || isDark || isBrownLike)) {
+                    // Éxito
+                    score++;
+                    scoreDisplay.textContent = score;
+                    feedback.textContent = "¡Correcto! ¡Has encontrado el color " + targetColor.name + "!";
+                    feedback.className = "feedback success";
+                    
+                    // Nuevo color después de un breve delay
+                    setTimeout(() => {
+                        targetColor = colors[Math.floor(Math.random() * colors.length)];
+                        const rgbColor = hslToRgb(targetColor.h / 360, targetColor.s / 100, targetColor.l / 100);
+                        const hexColor = `#${((1 << 24) + (rgbColor.r << 16) + (rgbColor.g << 8) + rgbColor.b).toString(16).slice(1)}`;
+                        
+                        targetColorDisplay.textContent = "¡Muéstrame algo de color " + targetColor.name + "!";
+                        targetColorDisplay.style.backgroundColor = hexColor;
+                        targetColorDisplay.style.color = getContrastColor(hexColor);
+                        
+                        feedback.textContent = "¡Bien hecho! Ahora encuentra algo de color " + targetColor.name;
+                        feedback.className = "feedback neutral";
+                    }, 2000);
+                } else {
+                    // Error - proporcionar retroalimentación útil
+                    let errorMessage = "Ese no es el color " + targetColor.name + ". ";
+                    
+                    if (!isSaturated && !isBrownLike) {
+                        errorMessage += "Intenta con un color más vibrante. ";
+                    }
+                    
+                    if (!isBright && !isDark && !isBrownLike) {
+                        errorMessage += "El color es muy tenue. ";
+                    }
+                    
+                    if (hDiff > tolerance * 0.7) {
+                        const hueDirection = capturedColor.h > targetColor.h ? "menos" : "más";
+                        errorMessage += "Intenta con un tono " + hueDirection + " " + getColorFamily(targetColor.h) + ". ";
+                    }
+                    
+                    feedback.textContent = errorMessage + "¡Sigue intentando!";
+                    feedback.className = "feedback error";
+                }
+            }
+            
+            // Obtener la familia de color para retroalimentación útil
+            function getColorFamily(hue) {
+                if (hue < 15) return "rojizo";
+                if (hue < 45) return "anaranjado";
+                if (hue < 70) return "amarillento";
+                if (hue < 160) return "verdoso";
+                if (hue < 200) return "turquesa";
+                if (hue < 260) return "azulado";
+                if (hue < 290) return "morado";
+                if (hue < 330) return "rosado";
+                return "rojizo";
+            }
+            
+            // Obtener color de contraste para texto
+            function getContrastColor(hexColor) {
+                const rgb = hexToRgb(hexColor);
+                const brightness = Math.round(((rgb.r * 299) + (rgb.g * 587) + (rgb.b * 114)) / 1000);
+                return (brightness > 125) ? 'black' : 'white';
+            }
+            
+            // Utilidad: convertir hex a RGB
+            function hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? {
+                    r: parseInt(result[1], 16),
+                    g: parseInt(result[2], 16),
+                    b: parseInt(result[3], 16)
+                } : { r: 0, g: 0, b: 0 };
+            }
+        });
+    </script>
+</body>
+</html>

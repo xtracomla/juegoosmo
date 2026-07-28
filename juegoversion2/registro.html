@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro - Zoológico Mágico</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Fuentes y Estilos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./css/registro.css">
+
+  <script type="module" src="./js/auth.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>🎪 Registro - Zoológico Mágico 🎪</h1>
+    
+    <div class="auth-box">
+      <form id="registerForm" class="auth-form">
+        <div class="input-group">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" name="nombre" class="form-input" required>
+        </div>
+        
+        <div class="input-group">
+          <label for="email">Correo electrónico</label>
+          <input type="email" id="email" name="email" class="form-input" required>
+        </div>
+        
+        <div class="input-group">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" name="password" class="form-input" minlength="6" required>
+          <small>Mínimo 6 caracteres</small>
+        </div>
+        
+        <div class="input-group">
+          <label for="codigoKit">Código del Kit</label>
+          <input type="text" id="codigoKit" name="codigoKit" class="form-input" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Registrarse</button>
+        
+        <div id="mensajeRegistro" class="message"></div>
+        
+        <p class="text-center">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { registrarUsuario } from './js/auth.js';
+    
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await registrarUsuario();
+    });
+  </script>
+</body>
+</html>
