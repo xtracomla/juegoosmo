@@ -4,13 +4,13 @@
 // Configuración de Firebase
 const firebaseConfig = {
   apiKey: "",
-  authDomain: "chatmiguel-dab9b.firebaseapp.com",
-  databaseURL: "https://chatmiguel-dab9b-default-rtdb.firebaseio.com",
-  projectId: "chatmiguel-dab9b",
-  storageBucket: "chatmiguel-dab9b.appspot.com",
-  messagingSenderId: "419114138497",
-  appId: "1:419114138497:web:f563f02300c7904cd8c680",
-  measurementId: "G-2E0ZP0EC1X"
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: "",
+  measurementId: ""
 };
 
 // Inicializar Firebase
