@@ -3,7 +3,7 @@
 
 // Configuración de Firebase
 const firebaseConfig = {
-  apiKey: "AIzaSyBTMXFziXEvWyh17t4wEoAenUqwCKdjGGE",
+  apiKey: "",
   authDomain: "chatmiguel-dab9b.firebaseapp.com",
   databaseURL: "https://chatmiguel-dab9b-default-rtdb.firebaseio.com",
   projectId: "chatmiguel-dab9b",
